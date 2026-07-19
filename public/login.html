@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docs Brain — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --paper: #ede8de;
+      --ink: #1a1610;
+      --ink-mid: #3d3830;
+      --ink-light: #8a8278;
+      --rule: #c8c0b2;
+      --accent: #2d5a3d;
+      --accent-hover: #1e3f2a;
+      --red: #b83c2b;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Instrument Sans', sans-serif;
+    }
+
+    /* Subtle paper grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Left panel ── */
+    .panel-left {
+      background: var(--ink);
+      padding: 4rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Halftone dot texture on left panel */
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 18px 18px;
+      pointer-events: none;
+    }
+
+    .panel-left-top {
+      position: relative;
+    }
+
+    .issue-tag {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 400;
+      color: var(--ink-light);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid #3a3530;
+      padding: 0.3rem 0.7rem;
+      border-radius: 2px;
+      margin-bottom: 3rem;
+    }
+
+    .panel-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(3rem, 5vw, 4.5rem);
+      line-height: 0.95;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+    }
+
+    .panel-title em {
+      font-style: italic;
+      color: #a8b89c;
+    }
+
+    .panel-desc {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #6b6560;
+      max-width: 28ch;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 300;
+    }
+
+    .panel-left-bottom {
+      position: relative;
+    }
+
+    .bottom-rule {
+      width: 100%;
+      height: 1px;
+      background: #2d2a26;
+      margin-bottom: 1.5rem;
+    }
+
+    .bottom-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .meta-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.62rem;
+      color: #4a4540;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.6;
+    }
+
+    .meta-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #2d2a26;
+      letter-spacing: -0.03em;
+    }
+
+    /* ── Right panel ── */
+    .panel-right {
+      background: var(--cream);
+      padding: 4rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .form-header {
+      margin-bottom: 3rem;
+    }
+
+    .form-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .form-kicker::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .form-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .form-heading span {
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    /* Horizontal rule divider */
+    .h-rule {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 2rem 0;
+    }
+
+    .h-rule::before, .h-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .h-rule-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--rule);
+    }
+
+    .field-wrap {
+      margin-bottom: 1.5rem;
+    }
+
+    .field-label {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.6rem;
+    }
+
+    .field-inner {
+      position: relative;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid var(--rule);
+      border-radius: 3px;
+      padding: 0.9rem 1rem;
+      color: var(--ink);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1rem;
+      letter-spacing: 0.18em;
+      outline: none;
+      transition: border-color 0.18s;
+      -webkit-appearance: none;
+    }
+
+    input[type="password"]:focus {
+      border-color: var(--ink);
+    }
+
+    input[type="password"]::placeholder {
+      color: #c5bfb6;
+      letter-spacing: 0.1em;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--ink);
+      border: none;
+      border-radius: 3px;
+      padding: 0.95rem 1.5rem;
+      color: var(--cream);
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent);
+    }
+
+    .submit-btn .btn-arrow {
+      font-size: 1rem;
+      transition: transform 0.18s;
+    }
+
+    .submit-btn:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .access-note {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--ink-light);
+      letter-spacing: 0.06em;
+      line-height: 1.7;
+    }
+
+    .error-msg {
+      margin-top: 1rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--red);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .error-msg::before {
+      content: '—';
+    }
+
+    /* Mobile */
+    @media (max-width: 720px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-left {
+        padding: 2.5rem 2rem;
+        min-height: 38vh;
+      }
+
+      .panel-title {
+        font-size: 2.8rem;
+      }
+
+      .panel-left-bottom { display: none; }
+
+      .panel-right {
+        padding: 2.5rem 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+
+    <!-- Left editorial panel -->
+    <div class="panel-left">
+      <div class="panel-left-top">
+        <h1 class="panel-title">My<br><em>Brain</em></h1>
+      </div>
+      <div class="panel-left-bottom">
+        <div class="bottom-rule"></div>
+        <div class="bottom-meta">
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="panel-right">
+      <div class="form-header">
+        <h2 class="form-heading">Sign <span>in</span> to<br>your archive</h2>
+      </div>
+
+      <div class="h-rule"><div class="h-rule-dot"></div></div>
+
+      <form method="POST" action="/login">
+        <div class="field-wrap">
+          <label class="field-label" for="password">Access Code</label>
+          <div class="field-inner">
+            <input type="password" id="password" name="password" placeholder="••••••••" autofocus autocomplete="current-password">
+          </div>
+        </div>
+
+        <button class="submit-btn" type="submit">
+          <span>Enter archive</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </form>
+
+      <script>
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('error')) {
+          const div = document.createElement('div');
+          div.className = 'error-msg';
+          div.textContent = 'Incorrect access code — please try again';
+          document.querySelector('.panel-right').insertBefore(div, document.querySelector('.access-note'));
+        }
+      </script>
+    </div>
+
+  </div>
+</body>
+</html>

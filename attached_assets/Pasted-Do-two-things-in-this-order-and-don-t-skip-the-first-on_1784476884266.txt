@@ -1,0 +1,42 @@
+Do two things, in this order, and don't skip the first one even if it seems fine.
+
+STEP 1 — Secret scan (do this first, thoroughly):
+Search this entire project for anything that shouldn't be pushed publicly:
+- Hardcoded API keys, tokens, passwords, or connection strings anywhere in
+  the code (not just .env files — check .js/.py/.json/.config files too,
+  since keys sometimes get pasted directly into source by mistake)
+- Any .env, .env.local, or similar file that contains real values rather
+  than placeholders
+- Whether a .gitignore file exists, and whether it actually excludes .env
+  and any other sensitive files you find
+- Database URLs, private SSH keys, or credentials embedded in config files
+
+For anything you find, report ONLY the file name, line number, and the name
+of the variable/field — do NOT print the actual secret value in your
+response. Example: "config.js line 12 — hardcoded field named apiKey".
+
+If nothing is found, say so explicitly: "No hardcoded secrets found, and
+.gitignore excludes .env" (or note if there's no .gitignore at all and
+nothing needs excluding because no secrets exist).
+
+STEP 2 — Repository description (only write this after Step 1 is reported):
+Look through the code, file structure, dependency files (package.json,
+requirements.txt, pyproject.toml, etc.), and any README, and write a GitHub
+repository description.
+
+Requirements:
+- One to two sentences, under 300 characters total (GitHub truncates longer ones)
+- Written for a recruiter or developer skimming a portfolio: plain and
+  specific, no marketing language or buzzwords
+- Name the actual languages, frameworks, and libraries used — check the
+  dependency files, don't guess from the project name
+- Describe what the project actually does functionally
+- If there's something genuinely specific worth calling out (custom auth,
+  real-time sync, a non-trivial algorithm, etc.), mention it — but don't
+  invent significance that isn't there if the project is simple
+- Output only the description text, no quotation marks, ready to paste
+  directly into a form field
+
+Format your full response as:
+SECRETS: [findings from Step 1]
+DESCRIPTION: [text from Step 2]

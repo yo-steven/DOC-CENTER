@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Docs Brain</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="brand-mark">🧠</span>
+    <span class="brand-name">Docs Brain</span>
+  </div>
+  <div class="topbar-center">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search-input" placeholder="Search docs... (press /)">
+      <div id="search-counter" class="search-counter" style="display:none">
+        <button class="sc-nav" onclick="navigateSearch(-1)" title="Previous (Shift+Enter)">‹</button>
+        <span class="sc-current">1</span><span class="sc-sep">/</span><span class="sc-total">1</span>
+        <button class="sc-nav" onclick="navigateSearch(1)" title="Next (Enter)">›</button>
+      </div>
+      <kbd class="search-kbd" id="search-kbd-hint">/</kbd>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button id="btn-add" class="btn-primary" title="Add new item (N)">+ New</button>
+    <button id="btn-reset" class="btn-ghost" title="Reset view (R)">⊙ Reset</button>
+    <a href="/logout" class="btn-ghost">↩ Logout</a>
+  </div>
+</header>
+
+<!-- Pinned Quick Access Bar -->
+<div id="pinned-bar" class="pinned-bar hidden">
+  <span class="pinned-label">📌 Pinned</span>
+  <div id="pinned-items"></div>
+  <button id="clear-pins" class="btn-tiny">✕ Clear</button>
+</div>
+
+<!-- Recent Bar -->
+<div id="recent-bar" class="recent-bar hidden">
+  <span class="recent-label">🕐 Recent</span>
+  <div id="recent-items"></div>
+</div>
+
+<!-- Main Canvas -->
+<main id="canvas-wrap">
+  <svg id="map-svg"></svg>
+</main>
+
+<!-- Keyboard Shortcuts Bar (always visible) -->
+<div class="shortcuts-bar">
+  <div class="shortcut-item"><kbd>/</kbd><span>search</span></div>
+  <div class="shortcut-item"><kbd>Enter</kbd><span>next match</span></div>
+  <div class="shortcut-item"><kbd>⇧Enter</kbd><span>prev match</span></div>
+  <div class="shortcut-item"><kbd>N</kbd><span>new</span></div>
+  <div class="shortcut-item"><kbd>E</kbd><span>edit</span></div>
+  <div class="shortcut-item"><kbd>Del</kbd><span>delete</span></div>
+  <div class="shortcut-item"><kbd>R</kbd><span>reset view</span></div>
+  <div class="shortcut-item"><kbd>F</kbd><span>fit all</span></div>
+  <div class="shortcut-item"><kbd>Esc</kbd><span>close / clear</span></div>
+  <div class="shortcut-sep"></div>
+  <div class="shortcut-item hint"><span>Scroll → zoom</span></div>
+  <div class="shortcut-item hint"><span>Drag → pan</span></div>
+  <div class="shortcut-item hint"><span>Click doc → open</span></div>
+  <div class="shortcut-item hint"><span>Right-click → edit</span></div>
+</div>
+
+<!-- Zoom Indicator -->
+<div id="zoom-indicator" class="zoom-indicator">100%</div>
+
+<!-- Node Tooltip/Context Panel -->
+<div id="node-panel" class="node-panel hidden">
+  <div class="np-header">
+    <span id="np-type-badge" class="np-badge"></span>
+    <button id="np-close" class="np-close">✕</button>
+  </div>
+  <div id="np-title" class="np-title"></div>
+  <div id="np-parent" class="np-parent"></div>
+  <div id="np-url-wrap" class="np-url-wrap hidden">
+    <a id="np-url-link" href="#" target="_blank" rel="noopener" class="np-url-btn">↗ Open Document</a>
+  </div>
+  <div class="np-actions">
+    <button id="np-edit" class="btn-action-edit">✎ Edit</button>
+    <button id="np-pin" class="btn-action-pin">📌 Pin</button>
+    <button id="np-delete" class="btn-action-delete">✕ Delete</button>
+  </div>
+  <div id="np-children-wrap" class="np-children-wrap hidden">
+    <div class="np-children-label">Children</div>
+    <div id="np-children-list" class="np-children-list"></div>
+    <button id="np-add-child" class="btn-action-add">+ Add Child</button>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div id="edit-modal" class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Edit Node</h2>
+      <button id="modal-close" class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Label</label>
+        <input type="text" id="edit-label" placeholder="Document or cluster name">
+      </div>
+      <div class="form-group" id="edit-url-group">
+        <label>URL <span class="form-hint">(Google Doc, Drive folder, etc.)</span></label>
+        <input type="url" id="edit-url" placeholder="https://docs.google.com/...">
+      </div>
+      <div class="form-group" id="edit-parent-group">
+        <label>Parent</label>
+        <select id="edit-parent"></select>
+      </div>
+      <div class="form-group" id="edit-emoji-group" style="display:none">
+        <label>Emoji</label>
+        <input type="text" id="edit-emoji" maxlength="2" placeholder="💼">
+      </div>
+      <div class="form-group" id="edit-color-group" style="display:none">
+        <label>Color</label>
+        <input type="color" id="edit-color" value="#6366f1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="modal-cancel" class="btn-ghost">Cancel</button>
+      <button id="modal-save" class="btn-primary">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div id="add-modal-overlay" class="modal-overlay hidden">
+  <div id="add-modal" class="modal">
+    <div class="modal-header">
+      <h2>Add New Item</h2>
+      <button id="add-modal-close" class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Type</label>
+        <div class="type-selector">
+          <button class="type-btn active" data-type="doc">📄 Document</button>
+          <button class="type-btn" data-type="subcluster">📁 Subcategory</button>
+          <button class="type-btn" data-type="cluster">🌐 Cluster</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="add-label" placeholder="Enter name...">
+      </div>
+      <div class="form-group" id="add-url-group">
+        <label>URL <span class="form-hint">(optional)</span></label>
+        <input type="url" id="add-url" placeholder="https://docs.google.com/...">
+      </div>
+      <div class="form-group" id="add-cluster-group">
+        <label>Cluster</label>
+        <select id="add-cluster-select"></select>
+      </div>
+      <div class="form-group" id="add-sub-group">
+        <label>Subcategory</label>
+        <select id="add-sub-select"></select>
+      </div>
+      <div class="form-group" id="add-emoji-group" style="display:none">
+        <label>Emoji</label>
+        <input type="text" id="add-emoji" maxlength="2" placeholder="📁">
+      </div>
+      <div class="form-group" id="add-color-group" style="display:none">
+        <label>Color</label>
+        <input type="color" id="add-color" value="#6366f1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="add-modal-cancel" class="btn-ghost">Cancel</button>
+      <button id="add-modal-save" class="btn-primary">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- Loading -->
+<div id="loading" class="loading-screen">
+  <div class="loading-orb"></div>
+  <p>Loading docs</p>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
